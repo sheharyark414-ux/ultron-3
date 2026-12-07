@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Ultron</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--s:#fff;--ink:#12151c;--mute:#5d6676;--red:#b3141f;--line:#d3d9e2;--glow:#e0414c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d12;--s:#151922;--ink:#eceff5;--mute:#8d97a8;--red:#ff4350;--line:#262c39;--glow:#ff4350;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d12;--s:#151922;--ink:#eceff5;--mute:#8d97a8;--red:#ff4350;--line:#262c39;--glow:#ff4350;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{height:100%;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+header b{font:700 18px "Chakra Petch",Sora,sans-serif;letter-spacing:.14em}
+#st{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 8px;color:var(--mute)}.chip.ok{color:var(--red);border-color:var(--red)}
+main{flex:1;overflow-y:auto;padding:12px 14px}
+section{display:none}section.on{display:block}
+#orbwrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 14px}
+#orb{width:132px;height:132px;border-radius:50%;border:2px solid var(--red);background:radial-gradient(circle at 50% 45%,var(--glow) 0 16%,color-mix(in srgb,var(--red) 35%,var(--s)) 30%,var(--s) 62%);box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 12%,transparent),0 0 40px color-mix(in srgb,var(--red) 35%,transparent)}
+#orb.live{animation:p 1.1s infinite}
+@keyframes p{50%{box-shadow:0 0 0 20px color-mix(in srgb,var(--red) 18%,transparent),0 0 60px color-mix(in srgb,var(--red) 55%,transparent)}}
+@media (prefers-reduced-motion:reduce){#orb.live{animation:none}}
+#hint{color:var(--mute);font-size:13px;margin-top:10px;text-align:center}
+#log{display:flex;flex-direction:column;gap:8px}
+.b{max-width:92%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.b.u{align-self:flex-end;background:var(--red);color:#fff}
+.b.a{align-self:flex-start;background:var(--s);border:1px solid var(--line)}
+.dock{display:flex;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
+nav{display:flex;border-top:1px solid var(--line);background:var(--s)}
+nav button{flex:1;padding:12px 4px;border:0;background:none;color:var(--mute);font:600 13px Sora,system-ui,sans-serif}
+nav button.on{color:var(--red);box-shadow:inset 0 2px 0 var(--red)}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:96px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600;white-space:nowrap}
+.btn.g{background:none;color:var(--red);border:1px solid var(--red)}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+h2{font:700 18px "Chakra Petch",Sora,sans-serif;margin:2px 0 8px}.m{color:var(--mute);font-size:13px;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
+details{border-top:1px solid var(--line);padding:6px 0}summary{font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,Menlo,monospace;margin:6px 0}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.step i{font:700 12px "Chakra Petch",sans-serif;font-style:normal;width:30px;color:var(--mute)}.step.ok i{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+<header><b>ULTRON</b><div id="st"></div></header>
+<main>
+<section id="talk" class="on">
+  <div id="orbwrap"><button id="orb" aria-label="Talk to Ultron"></button><div id="hint">Tap the orb and speak. Say “open Instagram”, “Wikipedia pe Iqbal”, “add task”.</div></div>
+  <div id="log"></div>
+</section>
+<section id="vault"><h2>Vault</h2><p class="m">Notes, tasks and outputs. Stored only on this phone.</p><div id="vl"></div><div class="row"><button class="btn g" id="ex">Export vault</button></div></section>
+<section id="setup"><h2>Setup</h2><div id="prev" class="card" style="display:none"></div><div id="steps" class="card"></div><div id="fl" class="card"></div>
+  <div class="card"><label>Memory (Step 6): what Ultron should always know about you</label><textarea id="mem"></textarea>
+  <label>Task list (Step 1): Ultron’s job description</label><textarea id="job"></textarea>
+  <div class="row"><button class="btn" id="sv">Save settings</button><button class="btn g" id="gc">Connect Google</button><button class="btn g" id="wk">Hey Ultron: off</button></div></div>
+</section>
+</main>
+<div class="dock"><input id="q" placeholder="Type a command" autocomplete="off"><button class="btn" id="go">Send</button></div>
+<nav id="nav"><button data-t="talk" class="on">Talk</button><button data-t="vault">Vault</button><button data-t="setup">Setup</button></nav>
+</div>
+<script>
+const $=s=>document.querySelector(s),KEY='ultron.v1',ART=!!(window.claude&&typeof window.claude.use==='function');
+const D={cfg:{model:'gemini-2.5-flash',lang:'en-IN',mem:'Name: Sherry.',job:'- Open apps and sites when I ask\n- Search Wikipedia, Google, YouTube and news for me\n- Manage my calendar\n- Report on my YouTube channel\n- Pre-market stock report\n- Keep my notes and to-dos\n- Help me study\n- Remember everything about me'},raw:[],tasks:[],outputs:[]};
+let S=JSON.parse(JSON.stringify(D)),tok=null;
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j){S=Object.assign(S,j);S.cfg=Object.assign({},D.cfg,j.cfg)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const h=(t,a,...k)=>{const e=document.createElement(t);Object.assign(e,a||{});k.forEach(c=>e.append(c));return e};
+const C=()=>S.cfg;
+function tab(t){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='vault')rv();if(t==='setup')rsetup()}
+$('#nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+function bub(r,t){const b=h('div',{className:'b '+r,textContent:t});$('#log').append(b);b.scrollIntoView({block:'end'});return b}
+const linkBtn=(label,url)=>{if(!String(url).startsWith('https://'))return 'blocked';const b=h('div',{className:'b a'});b.append(h('a',{href:url,target:'_blank',rel:'noopener',className:'btn',textContent:label,style:'display:inline-block;text-decoration:none'}));$('#log').append(b);b.scrollIntoView({block:'end'});return url};
+function status(){const s=$('#st');s.textContent='';[[ART?'Claude brain':C().gem?'Gemini brain':'No brain',ART||C().gem],[C().el&&C().vid&&!ART?'ElevenLabs':'Browser voice',C().el&&C().vid&&!ART],[tok?'Google on':'Google off',!!tok]].forEach(([t,o])=>s.append(h('span',{className:'chip'+(o?' ok':''),textContent:t})))}
+function add(f,title,text){S[f].push({title,text,ts:Date.now()});save()}
+const hit=(f,q)=>S[f].filter(i=>(i.title+' '+i.text).toLowerCase().includes(q.toLowerCase()));
+/* ---------- voice out (Step 2) ---------- */
+function bsay(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
+async function say(t){t=(t||'').slice(0,500);if(!t)return;if(C().el&&C().vid&&!ART){try{const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(C().vid),{method:'POST',headers:{'xi-api-key':C().el,'Content-Type':'application/json'},body:JSON.stringify({text:t,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw 0;const a=new Audio(URL.createObjectURL(await r.blob()));await a.play();return}catch(e){}}bsay(t)}
+/* ---------- apps ---------- */
+const APPS={instagram:['https://www.instagram.com/','इंस्टाग्राम|insta'],youtube:['https://m.youtube.com/','यूट्यूब|yt'],whatsapp:['https://wa.me/','व्हाट्सएप|व्हाट्सऐप'],gmail:['https://mail.google.com/','जीमेल|email'],maps:['https://www.google.com/maps','मैप|map'],facebook:['https://m.facebook.com/','फेसबुक|fb'],twitter:['https://x.com/','ट्विटर'],linkedin:['https://www.linkedin.com/','लिंक्डइन'],spotify:['https://open.spotify.com/','स्पॉटिफाई'],github:['https://github.com/','गिटहब'],telegram:['https://web.telegram.org/','टेलीग्राम'],daraz:['https://www.daraz.pk/','दराज'],drive:['https://drive.google.com/','ड्राइव'],wikipedia:['https://en.wikipedia.org/','विकिपीडिया|wiki'],claude:['https://claude.ai/','क्लाउड'],google:['https://www.google.com/','गूगल']};
+/* ---------- google (Step 5) ---------- */
+async function gapi(p,o){if(!tok)throw new Error('Connect Google in Setup first');const r=await fetch('https://www.googleapis.com/'+p,Object.assign({},o,{headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}}));const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j}
+function gconnect(){if(ART)return bub('a','Google connect works in the hosted copy, not in this preview.');if(!C().gcid)return bub('a','Paste your Google OAuth client ID in Setup first (Step 5).');
+  const go=()=>google.accounts.oauth2.initTokenClient({client_id:C().gcid,scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/youtube.readonly',callback:r=>{if(r.access_token){tok=r.access_token;status();rsetup();bub('a','Google connected for this session.')}}}).requestAccessToken();
+  if(window.google&&google.accounts)return go();const s=h('script',{src:'https://accounts.google.com/gsi/client',onload:go});document.head.append(s)}
+/* ---------- tools ---------- */
+const P=(o,r)=>({type:'object',properties:o,required:r||Object.keys(o)}),T=()=>({type:'string'}),N=()=>({type:'number'});
+const TOOLS=[
+{name:'now',description:'Current date and time',inputSchema:P({},[]),execute:()=>new Date().toString()},
+{name:'save_note',description:'Save a quick note or fact to the vault',inputSchema:P({text:T()}),execute:({text})=>{add('raw',text.slice(0,40),text);return 'saved'}},
+{name:'save_output',description:'Save a finished deliverable (plan, report, draft) to the vault',inputSchema:P({title:T(),text:T()}),execute:({title,text})=>{add('outputs',title,text);return 'saved'}},
+{name:'search_vault',description:'Search notes, tasks and outputs',inputSchema:P({query:T()}),execute:({query})=>JSON.stringify(['raw','tasks','outputs'].flatMap(f=>hit(f,query).slice(-5).map(i=>({folder:f,title:i.title,text:i.text.slice(0,300)}))))},
+{name:'add_task',description:'Add a to-do, optional due text',inputSchema:P({task:T(),due:T()},['task']),execute:({task,due})=>{add('tasks',task+(due?' (due '+due+')':''),'open');return 'added'}},
+{name:'list_tasks',description:'List open to-dos',inputSchema:P({},[]),execute:()=>JSON.stringify(S.tasks.map(t=>t.title))},
+{name:'done_task',description:'Mark a to-do done',inputSchema:P({query:T()}),execute:({query})=>{const i=S.tasks.findIndex(t=>t.title.toLowerCase().includes(query.toLowerCase()));if(i<0)return 'not found';S.tasks.splice(i,1);save();return 'done'}},
+{name:'remember',description:'Store a lasting fact about the user in memory',inputSchema:P({fact:T()}),execute:({fact})=>{C().mem+='\n- '+fact;save();return 'remembered'}},
+{name:'remind_me',description:'Remind after N minutes, only while this page stays open',inputSchema:P({minutes:N(),text:T()}),execute:({minutes,text})=>{try{Notification.requestPermission()}catch(e){}setTimeout(()=>{bub('a','Reminder: '+text);say('Reminder. '+text);try{new Notification('Ultron',{body:text})}catch(e){}},Math.max(.1,minutes)*6e4);return 'set'}},
+{name:'open_app',description:'Show an Open button for an app or site: '+Object.keys(APPS).join(', '),inputSchema:P({name:T()}),execute:({name})=>{const k=Object.keys(APPS).find(k=>name.toLowerCase().includes(k));return k?linkBtn('Open '+k,APPS[k][0]):'unknown app, use open_link'}},
+{name:'open_link',description:'Show an Open button for any https link',inputSchema:P({url:T(),label:T()},['url']),execute:({url,label})=>linkBtn(label||'Open link',url)},
+{name:'search_web',description:'Show a button that opens a live search. engine: wikipedia, google, youtube, maps, daraz, instagram (query is username). lang en, hi or ur for wikipedia',inputSchema:P({engine:T(),query:T(),lang:T()},['engine','query']),execute:({engine,query,lang})=>{const q=encodeURIComponent(query),e=(engine||'google').toLowerCase();const u={wikipedia:'https://'+(['hi','ur','en'].includes(lang)?lang:'en')+'.wikipedia.org/wiki/Special:Search?search='+q,youtube:'https://m.youtube.com/results?search_query='+q,maps:'https://www.google.com/maps/search/?api=1&query='+q,daraz:'https://www.daraz.pk/catalog/?q='+q,instagram:'https://www.instagram.com/'+query.replace(/[^A-Za-z0-9._]/g,'')+'/'}[e]||'https://www.google.com/search?q='+q;return linkBtn('Open '+e+': '+query,u)}},
+{name:'whatsapp_message',description:'Button that opens WhatsApp with a ready message',inputSchema:P({number:T(),text:T()},['text']),execute:({number,text})=>linkBtn('WhatsApp','https://wa.me/'+(number||'').replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(text))},
+{name:'live_search',description:'Search the live web for current facts: news, Wikipedia facts, pre-market stock moves. Returns an answer',inputSchema:P({query:T()}),execute:async({query})=>{if(ART||!C().gem){linkBtn('Google: '+query,'https://www.google.com/search?q='+encodeURIComponent(query));return 'Live search needs the hosted app with a Gemini key. Gave a Google button instead.'}const j=await gcall({contents:[{role:'user',parts:[{text:query}]}],tools:[{google_search:{}}]});return (j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text||'').join(''))||'no result'}},
+{name:'calendar_today',description:'List Google Calendar events for the next N days (default 1)',inputSchema:P({days:N()},[]),execute:async({days})=>{const s=new Date();s.setHours(0,0,0,0);const e=new Date(s.getTime()+864e5*(days||1));const j=await gapi('calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&timeMin='+s.toISOString()+'&timeMax='+e.toISOString());return JSON.stringify((j.items||[]).map(x=>({title:x.summary,start:x.start.dateTime||x.start.date})))}},
+{name:'calendar_add',description:'Add a Google Calendar event. start and end are ISO 8601 with timezone offset',inputSchema:P({title:T(),start:T(),end:T()}),execute:async({title,start,end})=>{await gapi('calendar/v3/calendars/primary/events',{method:'POST',body:JSON.stringify({summary:title,start:{dateTime:start},end:{dateTime:end}})});return 'added'}},
+{name:'youtube_stats',description:'Stats of the signed-in user YouTube channel',inputSchema:P({},[]),execute:async()=>{const j=await gapi('youtube/v3/channels?part=snippet,statistics&mine=true');const c=(j.items||[])[0];return c?JSON.stringify({name:c.snippet.title,subs:c.statistics.subscriberCount,views:c.statistics.viewCount,videos:c.statistics.videoCount}):'no channel found'}}
+];
+const SYS=()=>"You are ULTRON, Sherry's voice AI assistant on her phone. Do the task, don't just describe it: use your tools. Your job description:\n"+C().job+"\n\nWhat you remember about her:\n"+C().mem+"\n\nSaved notes (recent):\n"+(S.raw.slice(-6).map(n=>'- '+n.text).join('\n')||'none')+"\n\nA browser needs one tap to open apps, so say 'button dabao' and never claim you already opened something. For things a web page cannot do (phone alarms, calls) say so and tell her to ask the Claude chat app. Reply in the language she used (Hindi in Devanagari, Roman Urdu or English). Keep replies short and speakable.";
+/* ---------- brains (Step 3) ---------- */
+const hist=[],gh=[];
+async function gcall(body){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(C().model||'gemini-2.5-flash')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':C().gem},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j}
+async function gem(text,node){gh.push({role:'user',parts:[{text}]});while(gh.length>20)gh.shift();while(gh[0]&&!(gh[0].role==='user'&&gh[0].parts[0].text))gh.shift();
+  const decl=TOOLS.map(t=>{const d={name:t.name,description:t.description};const ps=t.inputSchema.properties;if(Object.keys(ps).length){const s=JSON.parse(JSON.stringify(t.inputSchema));if(!s.required.length)delete s.required;d.parameters=s}return d});
+  for(let i=0;i<6;i++){const j=await gcall({systemInstruction:{parts:[{text:SYS()}]},contents:gh,tools:[{functionDeclarations:decl}]});const c=j.candidates&&j.candidates[0]&&j.candidates[0].content;if(!c||!c.parts)return 'Empty reply';gh.push(c);
+    const calls=c.parts.filter(p=>p.functionCall);if(!calls.length){const t=c.parts.map(p=>p.text||'').join('');node.textContent=t;return t}
+    const res=[];for(const p of calls){const tl=TOOLS.find(t=>t.name===p.functionCall.name);let o;try{o=tl?await tl.execute(p.functionCall.args||{}):'unknown tool'}catch(e){o='error: '+e.message}res.push({functionResponse:{name:p.functionCall.name,response:{result:String(o)}}})}
+    gh.push({role:'user',parts:res})}return 'Too many steps'}
+let smp;async function sampler(){if(smp===undefined){try{smp=await window.claude.use('sample')}catch(e){smp=null}}return smp}
+async function art(text,node){const s=await sampler();if(!s)throw new Error('Allow the AI request to continue');const r=await s([{role:'user',content:SYS()},{role:'assistant',content:'Samajh gaya. Ready.'},...hist.slice(-8),{role:'user',content:text}],{modelTier:'default',cache:false,tools:TOOLS,onText:({text})=>{node.textContent=text}});node.textContent=r.text;hist.push({role:'user',content:text},{role:'assistant',content:r.text});return r.text}
+/* ---------- router ---------- */
+function route(t){const l=t.toLowerCase().trim();let m=t.match(/^(note|remember|save)\s*[:\-]?\s+(.+)/i);
+  if(m)return()=>{add('raw',m[2].slice(0,40),m[2]);return 'Saved.'};
+  if(/\b(what('s| is) the time|what time|time now)\b/.test(l))return()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const ap=Object.keys(APPS).find(k=>new RegExp(k+'|'+APPS[k][1],'i').test(l));
+  if(ap&&/(open|khol|launch|start|खोल|ओपन|चालू|चला)/i.test(l)&&!/(search|dhoond|ढूंढ|सर्च|batao|बताओ|about)/i.test(l)&&l.split(' ').length<7)return()=>{try{window.open(APPS[ap][0],'_blank')}catch(e){}linkBtn('Open '+ap,APPS[ap][0]);return ap+' khol raha hoon. Na khule to button dabao.'};
+  return null}
+async function send(text){text=(text||'').trim();if(!text)return;$('#q').value='';bub('u',text);const r=route(text);
+  if(r){const o=r();bub('a',o);say(o);return}
+  const n=bub('a','…');$('#orb').classList.add('live');
+  try{let out;if(ART)out=await art(text,n);else if(C().gem)out=await gem(text,n);else{n.textContent='Add your Gemini key in Setup (Step 3).';return}say(out)}
+  catch(e){n.textContent='Error: '+e.message}finally{$('#orb').classList.remove('live')}}
+$('#go').onclick=()=>send($('#q').value);$('#q').onkeydown=e=>{if(e.key==='Enter')send($('#q').value)};
+/* ---------- mic + Hey Ultron (Step 7) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let dict,wake=false,wrec,armed=0;
+(async()=>{if(!ART)return;try{dict=await window.claude.use('dictation')}catch(e){dict=null}if(!dict)return;dict.onPartial(({text})=>{$('#q').value=text});dict.onFinal(({text})=>send(text));dict.onState(({state})=>$('#orb').classList.toggle('live',state==='listening'))})();
+$('#orb').onclick=()=>{if(ART){if(!dict)return bub('a','Voice is not available here. Type instead.');return dict.start({language:C().lang||'en-IN'}).catch(()=>{})}
+  if(!SR)return bub('a','This browser has no speech recognition. Use Chrome, or type.');const r=new SR();r.lang=C().lang||'en-IN';r.onstart=()=>$('#orb').classList.add('live');r.onend=()=>$('#orb').classList.remove('live');r.onresult=e=>send(e.results[0][0].transcript);r.start()};
+function wakeStart(){if(!SR)return bub('a','No speech recognition in this browser.');wake=true;$('#wk').textContent='Hey Ultron: on';wrec=new SR();wrec.continuous=true;wrec.lang=C().lang||'en-IN';
+  wrec.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.trim();const m=t.match(/ultron[\s,]*(.*)/i);if(m){if(m[1])send(m[1]);else{armed=Date.now();$('#hint').textContent='Haan, bolo…'}}else if(Date.now()-armed<8000){armed=0;send(t)}};
+  wrec.onend=()=>{if(wake)try{wrec.start()}catch(e){}};wrec.start()}
+$('#wk').onclick=()=>{if(wake){wake=false;try{wrec.stop()}catch(e){}$('#wk').textContent='Hey Ultron: off'}else if(ART)bub('a','Hey Ultron needs the hosted copy.');else wakeStart()};
+/* ---------- vault + setup ---------- */
+async function dl(name,data){if(ART){try{const d=await window.claude.use('downloads');await d.save({filename:name+'.md',data});return}catch(e){}}const a=h('a',{href:URL.createObjectURL(new Blob([data],{type:'text/markdown'})),download:name+'.md'});a.click()}
+function rv(){const l=$('#vl');l.textContent='';['raw','tasks','outputs'].forEach(f=>{const c=h('div',{className:'card'});c.append(h('b',{textContent:f+'/ ('+S[f].length+')'}));
+  S[f].slice().reverse().forEach(it=>{const i=S[f].indexOf(it),d=h('details');d.append(h('summary',{textContent:it.title||'Untitled'}),h('pre',{textContent:it.text}));const x=h('button',{className:'btn g',textContent:'Delete'});x.onclick=()=>{S[f].splice(i,1);save();rv()};d.append(x);c.append(d)});l.append(c)})}
+$('#ex').onclick=()=>dl('ultron-vault',['# Memory',C().mem,...['raw','tasks','outputs'].map(f=>'\n# '+f+'\n'+S[f].map(i=>'## '+i.title+'\n'+i.text).join('\n\n'))].join('\n'));
+const F=[['gem','Gemini API key','password'],['model','Gemini model','text'],['el','ElevenLabs API key','password'],['vid','ElevenLabs voice ID','text'],['gcid','Google OAuth client ID','text'],['lang','Mic language: en-IN, hi-IN or ur-PK','text']];
+function rsetup(){const hosted=!ART&&location.protocol.startsWith('http');
+  if(ART){const p=$('#prev');p.style.display='block';p.textContent='Preview mode: the brain is Claude and keys below are ignored. Gemini, ElevenLabs, Google and Hey Ultron work in the hosted copy (Step 8).'}
+  const st=[['01','Task list',!!C().job.trim(),'Edit below'],['02','Voice',!!(C().el&&C().vid),'elevenlabs.io/app/voice-library','https://elevenlabs.io/app/voice-library'],['03','Gemini brain',!!C().gem,'aistudio.google.com/apikey','https://aistudio.google.com/apikey'],['3B','Local LLM',false,'Laptop only (Ollama). Skipped on phone.'],['04','Build',true,'Done: this app'],['05','Google',!!tok,'Calendar + YouTube. Connect after pasting client ID','https://console.cloud.google.com/apis/library'],['06','Memory',!!C().mem.trim(),'Edit below'],['07','Hey Ultron',wake,'Turn on below (hosted copy)'],['08','Deploy',hosted,hosted?location.origin:'vercel.com/new','https://vercel.com/new']];
+  const s=$('#steps');s.textContent='';s.append(h('b',{textContent:'The 8 steps'}));st.forEach(x=>{const d=h('div',{className:'step'+(x[2]?' ok':'')});d.append(h('i',{textContent:x[0]}));const b=h('div',{});b.append(h('b',{textContent:x[1]+(x[2]?'  ✓':'')}),h('div',{className:'m',textContent:x[3],style:'margin:0'}));if(x[4])b.append(h('a',{href:x[4],target:'_blank',rel:'noopener',textContent:'Open',style:'color:var(--red);font-size:13px'}));d.append(b);s.append(d)});
+  const f=$('#fl');f.textContent='';F.forEach(([k,l,ty])=>{f.append(h('label',{textContent:l}),h('input',{id:'f_'+k,type:ty,value:C()[k]||'',autocomplete:'off'}))});
+  $('#mem').value=C().mem;$('#job').value=C().job;status()}
+$('#sv').onclick=()=>{F.forEach(([k])=>{C()[k]=$('#f_'+k).value.trim()});C().mem=$('#mem').value;C().job=$('#job').value;save();status();rsetup();$('#sv').textContent='Saved';setTimeout(()=>$('#sv').textContent='Save settings',1200)};
+$('#gc').onclick=gconnect;
+status();bub('a','Ultron online. Orb dabao aur bolo, ya type karo.');
+</script>
+</body>
+</html>
